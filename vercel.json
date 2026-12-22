@@ -3,14 +3,34 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "framework": null,
-  "functions": { "api/[...slug].js": { "maxDuration": 30 } },
+  "functions": {
+    "api/[...slug].js": {
+      "maxDuration": 30,
+      "includeFiles": "parts/**"
+    }
+  },
   "headers": [
-    { "source": "/", "headers": [
-      { "key": "Cache-Control", "value": "no-cache, must-revalidate" },
-      { "key": "Permissions-Policy", "value": "geolocation=(self)" }
-    ]},
-    { "source": "/(.*).webp", "headers": [
-      { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-    ]}
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }

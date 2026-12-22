@@ -32,8 +32,18 @@ function getIdx(st){ if(idxCache) return idxCache;
     if(d<=0.45)out.push({id:oid,dist:d}); }
   out.sort((a,b)=>a.dist-b.dist); nearStops.set(String(id),out.slice(0,24)); }
  idxCache={stopRoutes,routePos,nearStops}; return idxCache; }
-const STATIC_DATA = require('../static.json');
-async function getStatic(env) { return STATIC_DATA; }
+let STATIC_DATA = null;
+async function getStatic(env) {
+  if (STATIC_DATA) return STATIC_DATA;
+  try { STATIC_DATA = require('../static.json'); }
+  catch (e) {
+    const fs = require('fs'), path = require('path');
+    const dir = path.join(process.cwd(), 'parts');
+    const names = fs.readdirSync(dir).filter(n => n.startsWith('static.json-')).sort();
+    STATIC_DATA = JSON.parse(Buffer.concat(names.map(n => fs.readFileSync(path.join(dir, n)))).toString('utf8'));
+  }
+  return STATIC_DATA;
+}
 const roadCache = new Map();
 let feedRefreshing=false;
 async function getFeed(env, ctx) {
@@ -149,7 +159,7 @@ async function handle(req, env, ctx) {
         // fallback only; client labels it approximate. No key, no storage.
         const lat = parseFloat(req.headers.get('x-vercel-ip-latitude')), lng = parseFloat(req.headers.get('x-vercel-ip-longitude'));
         return new Response(JSON.stringify(
-          isFinite(lat) && isFinite(lng) ? { lat, lng, city: req.headers.get('x-vercel-ip-city') || null, approx: true } : { approx: true }),
+          isFinite(lat) && isFinite(lng) ? { lat, lng, city: (()=>{try{return decodeURIComponent(req.headers.get('x-vercel-ip-city')||'')}catch(e){return null}})() || null, approx: true } : { approx: true }),
           { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       }
       if (p === '/api/status') {
