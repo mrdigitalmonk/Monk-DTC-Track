@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#22d3ee"/></marker></defs>
+<rect width="1200" height="300" rx="28" fill="#04101e"/>
+<g font-family="Arial" text-anchor="middle" font-weight="bold">
+<g fill="#082f3f" stroke="#22d3ee" stroke-width="3"><rect x="35" y="95" width="190" height="105" rx="20"/><rect x="315" y="95" width="220" height="105" rx="20"/><rect x="625" y="95" width="220" height="105" rx="20"/><rect x="935" y="95" width="220" height="105" rx="20"/></g>
+<text x="130" y="140" fill="#fff" font-size="24">📱 PHONE</text><text x="130" y="172" fill="#a5f3fc" font-size="16">Satellite + Lite UI</text>
+<text x="425" y="140" fill="#fff" font-size="24">☁ WORKER</text><text x="425" y="172" fill="#a5f3fc" font-size="16">Cloudflare API + KV cache</text>
+<text x="735" y="140" fill="#fff" font-size="24">🚌 LIVE GPS</text><text x="735" y="172" fill="#a5f3fc" font-size="16">GTFS-Realtime positions</text>
+<text x="1045" y="140" fill="#fff" font-size="24">⏱ ETA</text><text x="1045" y="172" fill="#a5f3fc" font-size="16">Official server-side ETA</text>
+<path d="M228 148 H308 M538 148 H618 M848 148 H928" stroke="url(#g)" stroke-width="6" stroke-dasharray="12 9" marker-end="url(#a)"><animate attributeName="stroke-dashoffset" values="0;-42" dur="1s" repeatCount="indefinite"/></path>
+<text x="600" y="258" fill="#e0f2fe" font-size="19">Secrets stay server-side · No fake movement · Stale GPS is labelled LAST KNOWN POSITION</text>
+</g></svg>

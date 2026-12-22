@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+<rect width="1200" height="340" rx="28" fill="#04101e"/>
+<g font-family="Arial" text-anchor="middle">
+<g><circle cx="200" cy="105" r="52" fill="none" stroke="url(#g)" stroke-width="5"><animate attributeName="r" values="46;56;46" dur="2s" repeatCount="indefinite"/></circle><text x="200" y="116" font-size="34">🛰</text><text x="200" y="205" fill="#fff" font-size="25" font-weight="bold">Satellite 3D</text><text x="200" y="238" fill="#bae6fd" font-size="17">Green DTC bus on real roads</text></g>
+<g><circle cx="600" cy="105" r="52" fill="none" stroke="#22c55e" stroke-width="5"><animate attributeName="opacity" values="1;.35;1" dur="1.5s" repeatCount="indefinite"/></circle><text x="600" y="118" font-size="34" fill="#fff">ETA</text><text x="600" y="205" fill="#fff" font-size="25" font-weight="bold">Official ETA</text><text x="600" y="238" fill="#bae6fd" font-size="17">Next-stop arrival time</text></g>
+<g><path d="M920 140 C970 60 1030 150 1080 70" fill="none" stroke="url(#g)" stroke-width="7" stroke-dasharray="12 9"><animate attributeName="stroke-dashoffset" values="0;-42" dur="1s" repeatCount="indefinite"/></path><circle cx="920" cy="140" r="11" fill="#22c55e"/><circle cx="1080" cy="70" r="11" fill="#ec4899"/><text x="1000" y="205" fill="#fff" font-size="25" font-weight="bold">Smart Journey</text><text x="1000" y="238" fill="#bae6fd" font-size="17">Direct + change-bus routes</text></g>
+<text x="600" y="302" fill="#e0f2fe" font-size="19">Bus Number · Bus Stop · Nearby Buses · Route Search · Lite Timeline · Live Rain</text>
+</g></svg>
