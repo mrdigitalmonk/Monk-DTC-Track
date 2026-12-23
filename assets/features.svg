@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#03131f"/><stop offset=".55" stop-color="#06283a"/><stop offset="1" stop-color="#1a0b2e"/></linearGradient>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1200" height="420" rx="30" fill="url(#bg)"/>
+<g stroke="#67e8f9" stroke-width="2" opacity=".45" stroke-linecap="round">
+<path d="M120 0 L95 80"><animate attributeName="d" values="M120 0 L95 80;M120 340 L95 420" dur="1s" repeatCount="indefinite"/></path>
+<path d="M1080 0 L1055 80"><animate attributeName="d" values="M1080 0 L1055 80;M1080 340 L1055 420" dur="1.2s" repeatCount="indefinite"/></path></g>
+<g font-family="Arial" text-anchor="middle">
+<g><circle cx="200" cy="130" r="64" fill="#082f3f" stroke="url(#g)" stroke-width="5" filter="url(#glow)"><animate attributeName="r" values="58;68;58" dur="2.2s" repeatCount="indefinite"/></circle><text x="200" y="150" font-size="52">🛰️</text><text x="200" y="250" fill="#fff" font-size="30" font-weight="bold">Satellite 3D</text><text x="200" y="288" fill="#bae6fd" font-size="19">Green DTC bus · real roads</text></g>
+<g><circle cx="600" cy="130" r="64" fill="#082f3f" stroke="#22c55e" stroke-width="5" filter="url(#glow)"><animate attributeName="opacity" values="1;.45;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="600" y="150" font-size="52">⏱️</text><text x="600" y="250" fill="#fff" font-size="30" font-weight="bold">Live ETA</text><text x="600" y="288" fill="#bae6fd" font-size="19">Next stop · arrival time</text></g>
+<g><path d="M900 175 C950 70 1030 190 1090 85" fill="none" stroke="url(#g)" stroke-width="8" stroke-dasharray="14 10" filter="url(#glow)"><animate attributeName="stroke-dashoffset" values="0;-48" dur="1s" repeatCount="indefinite"/></path><circle cx="900" cy="175" r="13" fill="#22c55e"/><circle cx="1090" cy="85" r="13" fill="#ec4899"/><text x="1000" y="250" fill="#fff" font-size="30" font-weight="bold">Smart Journey</text><text x="1000" y="288" fill="#bae6fd" font-size="19">Direct + change-bus routes</text></g>
+<text x="600" y="365" fill="#e0f2fe" font-size="22">🚌 Bus Number · 🚏 Bus Stop · 📍 Nearby · 🧭 Route · ⚡ Lite · 🌧️ Live Rain</text>
+</g></svg>
