@@ -268,9 +268,11 @@ body.tracking #player{bottom:104px;left:10px;right:auto} /* music left, zoom rig
 .nextinner{display:inline-block;animation:nextblink 1.15s ease-in-out infinite}
 @keyframes nextblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.nextinner{animation:none}}
-.stoptime{background:rgba(8,10,32,.94);border:1px solid rgba(163,230,53,.75);color:#d9f99d;
- border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;white-space:nowrap;
- pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.stoptime{background:rgba(8,10,32,.94);border:1px solid rgba(163,230,53,.75);color:#fff;
+ border-radius:12px;padding:3px 9px;font-size:10.5px;font-weight:900;white-space:normal;
+ pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;max-width:205px;line-height:1.25}
+.stoptime b{color:#fff;display:block}
+.stoptime span{color:#d9f99d}
 /* ===== PORTFOLIO ===== */
 .pfhero{text-align:center;padding-top:16px}
 .pfhero .monk{width:198px;height:198px}
@@ -1568,21 +1570,26 @@ function addMapLayers(){if(!map||!mapReady)return;
   if(!map.getLayer('next-stop-glow'))map.addLayer({id:'next-stop-glow',type:'circle',source:'next-stop',
    paint:{'circle-radius':17,'circle-color':'rgba(163,230,53,.28)',
     'circle-stroke-color':'#a3e635','circle-stroke-width':2.5}});
-  if(!map.getLayer('stops-label'))map.addLayer({id:'stops-label',type:'symbol',source:'route-stops',minzoom:12.8,
+  /* Every stand name must ALWAYS show (Ritik 2026-12-23: doesn't matter
+     whether the base map already labels it) — so labels never yield to
+     collision and appear from route-overview zoom, not only close zoom. */
+  if(!map.getLayer('stops-label'))map.addLayer({id:'stops-label',type:'symbol',source:'route-stops',minzoom:10,
    layout:{'text-field':['concat',['to-string',['get','seq']],' · ',['get','name'],
      ['case',['has','time'],['concat','\n🕐 ',['get','time']],'']],
-    'text-font':['Noto Sans Regular'],
-    'text-size':['interpolate',['linear'],['zoom'],12.8,10,16,12.5],
-    'text-offset':[0,1.15],'text-anchor':'top','text-max-width':11,
-    'text-allow-overlap':false,'text-optional':true},
-   paint:{'text-color':'#ffffff','text-halo-color':'rgba(3,6,24,.92)','text-halo-width':1.6}});
+    'text-font':['Noto Sans Bold'],
+    'text-size':['interpolate',['linear'],['zoom'],10,9,13,10.5,16,12.5],
+    'text-offset':[0,1.15],'text-anchor':'top','text-max-width':12,
+    'text-allow-overlap':true,'text-ignore-placement':true,'text-optional':false,
+    'symbol-sort-key':['get','sort']},
+   paint:{'text-color':'#ffffff','text-halo-color':'rgba(3,6,24,.95)','text-halo-width':1.8}});
   if(!map._stopHandlers){map._stopHandlers=true;
   map.on('click','stops-dot',e=>{const f=e.features&&e.features[0];if(!f)return;
    new maplibregl.Popup({offset:14,closeButton:false})
     .setLngLat(f.geometry.coordinates)
     .setHTML('<b>'+esc(f.properties.name)+'</b><br><small style="color:#a5f3fc;font-weight:800">Stop '+
      f.properties.seq+' of '+f.properties.total+
-     (f.properties.role?' · '+esc(f.properties.role):'')+'</small>').addTo(map)});
+     (f.properties.role?' · '+esc(f.properties.role):'')+
+     (f.properties.time?'<br>🕐 '+esc(f.properties.time):'')+'</small>').addTo(map)});
   map.on('mouseenter','stops-dot',()=>map.getCanvas().style.cursor='pointer');
   map.on('mouseleave','stops-dot',()=>map.getCanvas().style.cursor='');
   map.on('click','bus-hit',()=>showBusPopup());
@@ -1876,8 +1883,9 @@ function applyRouteAndBus(){
   map.getSource('route-stops').setData({type:'FeatureCollection',features:stops.map((s,i)=>{
    const kind=i===0?'origin':i===stops.length-1?'dest':i===prog.seg+1?'next':i<=prog.seg?'done':'upcoming';
    const role=kind==='origin'?'ORIGIN':kind==='dest'?'DESTINATION':kind==='next'?'NEXT STOP':kind==='done'?'COMPLETED':'UPCOMING';
-   const props={name:s.name,seq:s.seq||i+1,total:stops.length,kind,role};
-   if(stopTimes[i]&&i>prog.seg+3)props.time=stopTimes[i];
+   const props={name:s.name,seq:s.seq||i+1,total:stops.length,kind,role,
+    sort:kind==='next'?0:kind==='upcoming'?1:kind==='dest'?2:kind==='origin'?3:4};
+   if(stopTimes[i])props.time=stopTimes[i];
    return {type:'Feature',geometry:{type:'Point',coordinates:[s.lng,s.lat]},
     properties:props}})});
   const ns=prog.nextStop;
@@ -1893,11 +1901,11 @@ function applyRouteAndBus(){
    nextPin=new maplibregl.Marker({element:el,offset:[0,-26]})
     .setLngLat([ns.lng,ns.lat]).addTo(map)}
   stopTimePins.forEach(m=>m.remove());stopTimePins=[];
-  for(let i=prog.seg+1;i<Math.min(stops.length,prog.seg+4);i++){
+  for(let i=prog.seg+2;i<Math.min(stops.length,prog.seg+4);i++){
    if(!stopTimes[i])continue;
    const tel=document.createElement('div');tel.className='stoptime';
-   tel.textContent='🕐 '+stopTimes[i];
-   stopTimePins.push(new maplibregl.Marker({element:tel,offset:[0,20]})
+   tel.innerHTML='<b>'+esc(stops[i].name)+'</b><span>🕐 '+esc(stopTimes[i])+'</span>';
+   stopTimePins.push(new maplibregl.Marker({element:tel,offset:[0,24]})
     .setLngLat([stops[i].lng,stops[i].lat]).addTo(map))}
   if(originPin)originPin.remove();if(destPin)destPin.remove();
   const mk=(cls,txt)=>{const el=document.createElement('div');el.className='pin '+cls;
