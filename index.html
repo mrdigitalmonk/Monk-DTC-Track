@@ -158,6 +158,10 @@ input[type=text]::placeholder{color:#dbeafe}
 #mapwrap{display:none}
 #mapwrap.on{display:block;position:fixed;inset:0;z-index:200;background:#0a0d26;animation:tabin .45s cubic-bezier(.2,.8,.25,1)}
 #map{position:absolute;inset:0;height:100dvh;background:#0a0d26}
+#maploading{display:none}
+#mapwrap.loading #maploading{display:flex;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(34,211,238,.14),transparent 60%),#0a0d26;color:#fff}
+#maploading b{font-size:17px;font-weight:950}
+#maploading small{color:#c7d2fe;font-size:13px;line-height:1.55;max-width:300px}
 body.tracking{overflow:hidden}
 #explorebar{display:none}
 body.exploring #explorebar{display:flex;position:absolute;z-index:8;left:10px;right:10px;
@@ -713,32 +717,6 @@ body.supportlock{overflow:hidden}
   <div id="litewrap"></div>
  </div>
 
- <div id="mapwrap"><div id="map"></div>
-  <div class="mapctl backbar"><button class="backb" onclick="appBack()">← BACK</button></div>
-  <div class="mapctl stylebar"><div class="mapstyle" id="mapstyle">
-   <button data-style="standard" id="styletoggle" aria-label="Switch map style">STANDARD MAP</button>
-  </div></div>
-  <div class="mapctl top">
-   <div class="cammode" id="cammode">
-    <button data-cam="follow" class="on">🎯 FOLLOW</button>
-    <button data-cam="free">🕹️ FREE</button>
-    <button data-cam="overview">🗺️ ROUTE</button>
-   </div>
-   <button class="iconb" onclick="closeMap()" aria-label="Close map">✕</button>
-  </div>
-  <div id="explorebar">
-   <div class="explorechip"><span id="explorecount">Loading live buses…</span>
-    <small>Tap any bus for its route &amp; details</small>
-    <small><span class="lg" style="background:#22c55e;margin-left:0"></span>Green
-     <span class="lg" style="background:#ef4444"></span>Red AC
-     <span class="lg" style="background:#38bdf8"></span>Blue electric</small></div>
-   <button id="exploreloc" onclick="exploreLocate()" aria-label="Go to my location">📍</button>
-  </div>
-  <div id="progress"></div>
-  <button id="infobtn" onclick="showSheet()" aria-label="Show bus information">ⓘ</button>
-  <div id="maptoast" role="status"></div>
-  <div id="sheet"></div>
- </div>
  <p class="lead" style="margin-top:16px;font-size:13px">Route follows real roads through the verified stops (OSRM / OpenStreetMap); journey progress is measured by projecting real GPS onto that road route.</p>
 </div></div>
 
@@ -823,6 +801,35 @@ body.supportlock{overflow:hidden}
  <b style="color:#fff">MONK DTC TRACK — Not just bus tracking. Experience the journey.<br>By RiTik Jha · Digital Monk</b></p></section>
 </section></div>
 </main>
+<!-- Map overlay lives at body level: inside a hidden tab it could never render (Explore from Home showed a black page) -->
+ <div id="mapwrap"><div id="map"></div>
+  <div id="maploading"><div class="spin"></div><b>Loading satellite map…</b><small id="maploadmsg">Live buses are on their way. If this takes long, check your connection — BACK (top left) always works.</small></div>
+  <div class="mapctl backbar"><button class="backb" onclick="appBack()">← BACK</button></div>
+  <div class="mapctl stylebar"><div class="mapstyle" id="mapstyle">
+   <button data-style="standard" id="styletoggle" aria-label="Switch map style">STANDARD MAP</button>
+  </div></div>
+  <div class="mapctl top">
+   <div class="cammode" id="cammode">
+    <button data-cam="follow" class="on">🎯 FOLLOW</button>
+    <button data-cam="free">🕹️ FREE</button>
+    <button data-cam="overview">🗺️ ROUTE</button>
+   </div>
+   <button class="iconb" onclick="if(typeof exploreMode!=='undefined'&&exploreMode)appBack();else closeMap()" aria-label="Close map">✕</button>
+  </div>
+  <div id="explorebar">
+   <div class="explorechip"><span id="explorecount">Loading live buses…</span>
+    <small>Tap any bus for its route &amp; details</small>
+    <small><span class="lg" style="background:#22c55e;margin-left:0"></span>Green
+     <span class="lg" style="background:#ef4444"></span>Red AC
+     <span class="lg" style="background:#38bdf8"></span>Blue electric</small></div>
+   <button id="exploreloc" onclick="exploreLocate()" aria-label="Go to my location">📍</button>
+  </div>
+  <div id="progress"></div>
+  <button id="infobtn" onclick="showSheet()" aria-label="Show bus information">ⓘ</button>
+  <div id="maptoast" role="status"></div>
+  <div id="sheet"></div>
+ </div>
+
 <footer>
  <div class="footgrid">
   <div class="footbrandwrap">
@@ -887,6 +894,16 @@ body.supportlock{overflow:hidden}
 <script>
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* #mapwrap must never sit inside a .tab: a hidden tab is display:none, so
+   Explore Map opened from Home rendered a black page (only music pill).
+   HTML now places it at body level; this guard keeps it true forever. */
+(function(){const mw=$('mapwrap');if(mw&&mw.parentElement!==document.body)document.body.appendChild(mw)})();
+let mapLoadTimer=null;
+function setMapLoading(on){const w=$('mapwrap');if(!w)return;
+ w.classList.toggle('loading',!!on);clearTimeout(mapLoadTimer);
+ if(on){const msg=$('maploadmsg');if(msg)msg.textContent='Live buses are on their way. If this takes long, check your connection — BACK (top left) always works.';
+  mapLoadTimer=setTimeout(()=>{const m2=$('maploadmsg');
+   if(m2&&w.classList.contains('loading'))m2.textContent='Map is taking long on this network. You can wait, or tap BACK (top left) and try again.'},15000)}}
 let liteLastSeg=null,liteFirst=true,STATIC=null,map=null,mapReady=false,selected=null,routeDetail=null,camMode='follow',experience='satellite',mapStyle='satellite',nearRadius=2,liteTimer=null,navApplying=false,lastResults=null,
  refreshTimer=null,mode='bus',fromStop=null,toStop=null,originPin=null,destPin=null,fallbackMark=null,busArrowEl=null;
 /* ---------- MAP LIBS: lazy-loaded, never block app start ----------
@@ -1472,7 +1489,7 @@ function ensureMap(){if(map||!window.maplibregl)return;
  glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();mapReady=false});
  glCanvas.addEventListener('webglcontextrestored',()=>{mapReady=true;
   addMapLayers();if(selected){applyRouteAndBus();flyToBus(selected)}});
- map.on('load',()=>{mapReady=true;addMapLayers();
+ map.on('load',()=>{mapReady=true;setMapLoading(false);addMapLayers();
   if(pendingCam){const c=pendingCam;pendingCam=null;flyToBus(c)}
   if(selected&&!exploreMode)applyRouteAndBus();
   if(exploreMode){addExploreLayers();loadExploreBuses()}});
@@ -1988,17 +2005,17 @@ async function openBus(b,restore){
  if(!restore&&!navApplying)pushView('tracking');
  document.querySelectorAll('#cammode button').forEach(x=>x.classList.toggle('on',x.dataset.cam==='follow'));
  sheetState='peek';busAnim.lastTs=0;busAnim.cur=null;
- $('mapwrap').classList.add('on');document.body.classList.add('tracking');
+ $('mapwrap').classList.add('on');document.body.classList.add('tracking');setMapLoading(!mapReady);
  if(window.maplibregl)ensureLibs();
  if(!window.maplibregl){
   const okLib=await ensureLibs();
   if(!okLib||!window.maplibregl){
-   closeMap(true);
+   setMapLoading(false);closeMap(true);
    fail('🗺️ Map could not load on this network. Check connection and tap the bus again, or use LITE mode above — live timeline works without the map.');
    return}}
  ensureMap();setBusTarget(b);
  if(mapReady){addMapLayers();showFallback();syncBusMarker()}
- requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!map)return;map.resize();flyToBus(b)}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!map)return;map.resize();if(mapReady)setMapLoading(false);flyToBus(b)}));
  renderSheet(null);$('progress').classList.remove('on');
  const wantRoute=b.routeId, wantPlate=b.plate;
  try{const rd2=await api('/api/route-detail?routeId='+encodeURIComponent(b.routeId||''));
@@ -2053,7 +2070,7 @@ function applyMapStyle(){
  ensureLayerOrder()}
 document.querySelectorAll('#mapstyle button').forEach(b=>b.onclick=()=>{
  mapStyle=b.dataset.style;applyMapStyle()}); /* bus/centre/zoom/state preserved: no reload */
-function closeMap(keepSelected){
+function closeMap(keepSelected){setMapLoading(false);
  if(typeof exploreMode!=='undefined'&&exploreMode)exitExploreToTracking();
  document.body.classList.remove('exploring');
  $('mapwrap').classList.remove('on');document.body.classList.remove('tracking');
@@ -2134,10 +2151,10 @@ async function openExplore(restore){
  exploreMode=true;
  if(!restore&&!navApplying)pushView('explore');
  $('mapwrap').classList.add('on');
- document.body.classList.add('tracking');document.body.classList.add('exploring');
+ document.body.classList.add('tracking');document.body.classList.add('exploring');setMapLoading(!mapReady);
  if(!window.maplibregl){
   const okLib=await ensureLibs();
-  if(!okLib||!window.maplibregl){closeExplore();
+  if(!okLib||!window.maplibregl){setMapLoading(false);closeExplore();
    fail('🗺️ Map could not load on this network. Check connection and tap EXPLORE MAP again.');
    return}}
  ensureMap();
@@ -2145,7 +2162,7 @@ async function openExplore(restore){
   if(!map)return;map.resize();
   if(!restore)map.flyTo({center:[77.21,28.63],zoom:11,pitch:45,bearing:-14,
    duration:reduced?0:1200,essential:true});
-  if(mapReady){addExploreLayers();loadExploreBuses()}}));
+  if(mapReady){setMapLoading(false);addExploreLayers();loadExploreBuses()}}));
  clearInterval(exploreTimer);
  exploreTimer=setInterval(loadExploreBuses,20000)}
 function hideExploreLayers(){
@@ -2156,7 +2173,7 @@ function exitExploreToTracking(){
  document.body.classList.remove('exploring');hideExploreLayers()}
 function closeExplore(){
  if(!exploreMode&&!document.body.classList.contains('exploring'))return;
- exitExploreToTracking();
+ exitExploreToTracking();setMapLoading(false);
  $('mapwrap').classList.remove('on');document.body.classList.remove('tracking');
  if(myLocMark){myLocMark.remove();myLocMark=null}}
 function exploreLocate(){
