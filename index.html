@@ -538,6 +538,16 @@ h1 .glitch,.glitch,.footbrand span{text-shadow:none!important;-webkit-text-fill-
 .glitch:after{color:#f472b6!important;-webkit-text-fill-color:#f472b6!important;text-shadow:none!important;background:none!important}
 .mapstyle button.on{color:#ffffff!important;text-shadow:0 1px 8px rgba(0,0,0,.95),0 1px 2px #000!important}
 input[type=text]::placeholder{color:#dbeafe!important;opacity:1!important}
+/* Support button + QR popup */
+.supportbtn{display:table;margin:12px auto 0;padding:9px 24px;border:1.5px solid #22d3ee;border-radius:999px;background:linear-gradient(120deg,rgba(34,211,238,.20),rgba(139,92,246,.22),rgba(236,72,153,.20));box-shadow:0 0 22px rgba(34,211,238,.45),0 0 34px rgba(236,72,153,.28),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;font:inherit;font-size:12.5px;font-weight:900;letter-spacing:.12em;cursor:pointer;text-shadow:0 1px 8px #000}
+.supportbtn:hover{color:#a5f3fc}
+#supportpop{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,18,.72);overscroll-behavior:contain}
+#supportpop.on{display:flex}
+#supportpop .supcard{position:relative;line-height:0}
+#supportpop img{display:block;width:auto;height:auto;max-width:min(440px,92vw);max-height:78vh;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 34px rgba(34,211,238,.35)}
+#supportpop .suptext{margin-top:14px;text-align:center;color:#fff;font-size:15px;font-weight:800;line-height:1.45;text-shadow:0 1px 8px #000,0 2px 14px rgba(0,0,0,.95)}
+#supportpop .supx{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:1.5px solid #22d3ee;background:rgba(3,10,24,.94);color:#fff;font-size:16px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 0 18px rgba(34,211,238,.55);z-index:2}
+body.supportlock{overflow:hidden}
 </style></head><body>
 <div id="rainbg" aria-hidden="true"><img src="/bg-1080.webp" srcset="/bg-720.webp 720w,/bg-1080.webp 1080w,/bg-1440.webp 1440w,/bg-uhd.webp 2304w" sizes="100vw" alt="" loading="lazy" decoding="async" fetchpriority="high"></div><div id="rainscrim" aria-hidden="true"></div><canvas id="rain" aria-hidden="true"></canvas><canvas id="matrix" aria-hidden="true"></canvas><div class="glowbg" aria-hidden="true"></div><div class="scanlines" aria-hidden="true"></div>
 <header><img class="logo" src="/monk.webp" alt="Digital Monk logo">
@@ -810,7 +820,17 @@ input[type=text]::placeholder{color:#dbeafe!important;opacity:1!important}
  </div>
  <div class="footcredit">© 2026 Digital Monk · Live data: public GTFS-Realtime feed (third-party, not an official DTC service) · Satellite: Esri World Imagery · Labels: OpenStreetMap / OpenFreeMap · Music: official YouTube embeds</div>
  <div class="footby">BY RITIK JHA · DIGITAL MONK</div>
+ <button type="button" class="supportbtn" onclick="openSupport()">Support</button>
 </footer>
+
+<!-- Support QR popup: opens over the page, Android back closes it -->
+<div id="supportpop" role="dialog" aria-modal="true" aria-label="Support" onclick="if(event.target===this)closeSupport()">
+ <div class="supcard">
+  <button type="button" class="supx" onclick="closeSupport()" aria-label="Close support popup">✕</button>
+  <img id="supportimg" data-src="/support-qr.webp" alt="Support QR code — scan and support any amount">
+  <div class="suptext">If this project helps you, then support</div>
+ </div>
+</div>
 
 <!-- ================= PLAYER ================= -->
 <div id="player" class="min">
@@ -853,12 +873,27 @@ const initView=['search','about'].includes(location.hash.slice(1))?location.hash
 history.replaceState({view:initView},'','#'+initView);if(initView!=='home')go(initView,false);
 function pushView(v){if(!navApplying&&(!history.state||history.state.view!==v))history.pushState({view:v},'','#'+v)}
 function appBack(){history.back()}
+/* Support popup joins the same history chain: back closes popup first */
+let supportOpen=false;
+function showSupport(){const p=$('supportpop');if(!p)return;const img=$('supportimg');
+ if(img&&!img.getAttribute('src'))img.src=img.dataset.src;
+ p.classList.add('on');document.body.classList.add('supportlock');supportOpen=true}
+function hideSupport(){const p=$('supportpop');if(p)p.classList.remove('on');
+ document.body.classList.remove('supportlock');supportOpen=false}
+function openSupport(){if(supportOpen)return;showSupport();
+ if(!history.state||history.state.view!=='support')history.pushState({view:'support'},'','#support')}
+function closeSupport(){if(history.state&&history.state.view==='support')history.back();
+ else hideSupport()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&supportOpen)closeSupport()});
 function nextBackView(view,expanded){
  if(view==='details'||(view==='tracking'&&expanded))return 'tracking-minimized';
  if(view==='tracking'||view==='lite')return 'results';
  if(view==='results')return 'search';
  return 'home'}
-addEventListener('popstate',e=>{const v=(e.state&&e.state.view)||'home';navApplying=true;
+addEventListener('popstate',e=>{const v=(e.state&&e.state.view)||'home';
+ if(v==='support'){showSupport();return} /* forward into popup */
+ if(supportOpen){hideSupport();return} /* back closes popup, page stays put */
+ navApplying=true;
  try{
   if(v==='tracking'&&selected&&document.body.classList.contains('tracking')){
    setSheet('peek',true) /* expanded details -> minimize, stay on tracking */}

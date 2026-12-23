@@ -159,7 +159,7 @@ export default {
       }
       const bg = { '/bg-uhd.webp': 'bg-uhd', '/bg-1440.webp': 'bg-1440',
         '/bg-1080.webp': 'bg-1080', '/bg-720.webp': 'bg-720',
-        '/chain-bg.webp': 'chain-bg' }[p];
+        '/chain-bg.webp': 'chain-bg', '/support-qr.webp': 'support-qr' }[p];
       if (bg) {
         const img = await getChunked(env, bg);
         if (!img) return new Response('Not found', { status: 404 });

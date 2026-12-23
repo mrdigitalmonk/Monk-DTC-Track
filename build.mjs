@@ -4,7 +4,7 @@
 // Cloudflare copy (kept live) at build time.
 import { mkdir, copyFile, writeFile, readFile, access } from 'node:fs/promises';
 const BASE = 'https://monk-dtc-track.jmrritik.workers.dev';
-const IMAGES = ['bg-uhd.webp','bg-1440.webp','bg-1080.webp','bg-720.webp','chain-bg.webp','monk.webp'];
+const IMAGES = ['bg-uhd.webp','bg-1440.webp','bg-1080.webp','bg-720.webp','chain-bg.webp','monk.webp','support-qr.webp'];
 await mkdir('dist', { recursive: true });
 let manifest = null;
 try { manifest = JSON.parse(await readFile('parts/manifest.json', 'utf8')); } catch (e) {}
