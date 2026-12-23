@@ -850,13 +850,31 @@ body.supportlock{overflow:hidden}
  </div>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let liteLastSeg=null,liteFirst=true,STATIC=null,map=null,mapReady=false,selected=null,routeDetail=null,camMode='follow',experience='satellite',mapStyle='satellite',nearRadius=2,liteTimer=null,navApplying=false,lastResults=null,
  refreshTimer=null,mode='bus',fromStop=null,toStop=null,originPin=null,destPin=null,fallbackMark=null;
+/* ---------- MAP LIBS: lazy-loaded, never block app start ----------
+   Synchronous CDN scripts froze the whole app (no search, no location)
+   whenever unpkg/cdnjs was slow on the phone network. Load on demand,
+   preload quietly after start, retry on next tap if a load fails. */
+let libPromise=null;
+function loadScript(src){return new Promise((res,rej)=>{
+ const el=document.createElement('script');el.src=src;el.async=true;
+ const to=setTimeout(()=>{el.remove();rej(new Error('lib-timeout'))},20000);
+ el.onload=()=>{clearTimeout(to);res()};
+ el.onerror=()=>{clearTimeout(to);el.remove();rej(new Error('lib-fail'))};
+ document.head.appendChild(el)})}
+function ensureLibs(){
+ if(window.maplibregl)return Promise.resolve(true);
+ if(libPromise)return libPromise;
+ libPromise=loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')
+  .then(()=>window.THREE?null:loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').catch(()=>null))
+  .then(()=>!!window.maplibregl)
+  .catch(()=>{libPromise=null;return false});
+ return libPromise}
+setTimeout(()=>{ensureLibs()},3500); /* quiet preload, app already usable */
 /* ---------- NAV ---------- */
 function moveInd(){const b=document.querySelector('#mainnav button.on'),ind=$('navind');if(!b)return;
  ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}
@@ -982,7 +1000,16 @@ addEventListener('resize',moveInd);setTimeout(moveInd,60);setTimeout(moveInd,600
  })(performance.now())})();
 
 /* ---------- DATA ---------- */
-async function api(p){const r=await fetch(p);if(!r.ok)throw new Error('feed');return r.json()}
+async function api(p){
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const ctl=('AbortController' in window)?new AbortController():null;
+   const to=ctl?setTimeout(()=>ctl.abort(),15000):null;
+   const r=await fetch(p,ctl?{signal:ctl.signal}:undefined);
+   if(to)clearTimeout(to);
+   if(!r.ok)throw new Error('feed');
+   return await r.json();
+  }catch(e){if(attempt===1)throw e;await new Promise(r=>setTimeout(r,700))}}}
 async function status(){try{const s=await api('/api/status');
  $('livecount').textContent=s.vehicles.toLocaleString('en-IN')+' buses live across Delhi · LIVE';
  $('feedline').textContent='Live DTC and cluster bus tracking · '+s.vehicles.toLocaleString('en-IN')+' buses reporting now.';
@@ -1039,7 +1066,7 @@ function fail(m){$('results').innerHTML='<div class="msg">'+m+'</div>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function busCard(b){const d=document.createElement('button');d.className='result';
  const gs=gpsState(b);
- d.innerHTML='<div class="rnum">'+esc(b.route||'—')+'</div><div><b>'+esc(b.plate)+'</b><small>'+esc((b.desc||'').replace(/ to /,' → '))+
+ d.innerHTML='<div class="rnum">'+esc(b.route||'DTC BUS')+'</div><div><b>'+esc(b.plate)+'</b><small>'+esc((b.desc||'').replace(/ to /,' → '))+
  (b.dist!=null?'<br>📍 '+b.dist.toFixed(1)+' km away':'')+
  '<br><span class="'+(gs.key==='fresh'?'liveok':'stale')+'">● '+gs.label+'</span> · Next Stop: '+esc(b.nextStop||'not available')+
  '</small></div><span class="go">➜</span>';
@@ -1365,12 +1392,12 @@ function flyToBus(b){if(!b)return;
   duration:reduced?0:1500,essential:true})} /* street level, short flight: no stuck mid-zoom */
 function gpsState(b){if(!b||!b.ts)return{key:'offline',label:'OFFLINE'};
  const age=Math.max(0,Math.round(Date.now()/1000-b.ts));
- if(age<=45)return{key:'fresh',label:'LIVE'};
+ if(age<=120)return{key:'fresh',label:'LIVE'}; /* feed cadence is ~60s; 45s marked every bus stale */
  return{key:'stale',label:'LAST KNOWN POSITION'}}
 function hav(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
  const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
  return 2*R*Math.asin(Math.sqrt(h))}
-function ensureMap(){if(map)return;
+function ensureMap(){if(map||!window.maplibregl)return;
  map=new maplibregl.Map({container:'map',center:[77.21,28.63],zoom:12,pitch:50,bearing:-14,maxPitch:72,maxTileCacheSize:innerWidth<760?96:160,fadeDuration:0,refreshExpiredTiles:false,
   style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
    sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
@@ -1797,6 +1824,12 @@ async function openBus(b,restore){selected=b;routeDetail=routeDetail&&routeDetai
  document.querySelectorAll('#cammode button').forEach(x=>x.classList.toggle('on',x.dataset.cam==='follow'));
  sheetState='peek';busAnim.lastTs=0;busAnim.cur=null;
  $('mapwrap').classList.add('on');document.body.classList.add('tracking');
+ if(!window.maplibregl){
+  const okLib=await ensureLibs();
+  if(!okLib||!window.maplibregl){
+   closeMap(true);
+   fail('🗺️ Map could not load on this network. Check connection and tap the bus again, or use LITE mode above — live timeline works without the map.');
+   return}}
  ensureMap();setBusTarget(b);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!map)return;map.resize();flyToBus(b)}));
  renderSheet(null);$('progress').classList.remove('on');
@@ -1941,8 +1974,8 @@ function renderLite(){const w=$('litewrap'),b=selected;if(!b)return;
   liteFirst=false;liteLastSeg=seg;
   requestAnimationFrame(()=>{const cur=$('tl-current');if(!cur)return;
    const tlEl=cur.closest('.timeline');
-   if(tlEl)tlEl.scrollTo({top:Math.max(0,cur.offsetTop-tlEl.clientHeight/2+40),
-    behavior:reduced?'auto':'smooth'});
+   if(tlEl&&tlEl.scrollTo)try{tlEl.scrollTo({top:Math.max(0,cur.offsetTop-tlEl.clientHeight/2+40),
+    behavior:reduced?'auto':'smooth'})}catch(e){}
    cur.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})});
  }else if(prog)liteLastSeg=seg}
 /* ================= MUSIC — configurable provider layer =================
