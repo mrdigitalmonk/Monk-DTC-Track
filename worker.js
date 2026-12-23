@@ -189,6 +189,13 @@ export default {
         return new Response(JSON.stringify({ routes: st.routes, stops: st.stops }),
           { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
       }
+      if (p === '/api/all-buses') {
+        const { buses, generated } = await getFeed(env, ctx);
+        // Compact rows for the Explore map: [plate, route, routeId, lat, lng, bearing, ts]
+        return json({ generated, buses: buses
+          .filter(b => isFinite(b.lat) && isFinite(b.lng))
+          .map(b => [b.plate, b.route, b.routeId, b.lat, b.lng, b.bearing, b.ts]) });
+      }
       if (p === '/api/search') {
         const q = (url.searchParams.get('q') || '').trim().toUpperCase().replace(/[\s-]/g, '');
         const { buses, generated } = await getFeed(env, ctx);

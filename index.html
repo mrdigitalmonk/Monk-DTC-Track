@@ -159,6 +159,20 @@ input[type=text]::placeholder{color:#dbeafe}
 #mapwrap.on{display:block;position:fixed;inset:0;z-index:200;background:#0a0d26;animation:tabin .45s cubic-bezier(.2,.8,.25,1)}
 #map{position:absolute;inset:0;height:100dvh;background:#0a0d26}
 body.tracking{overflow:hidden}
+#explorebar{display:none}
+body.exploring #explorebar{display:flex;position:absolute;z-index:8;left:10px;right:10px;
+ top:calc(104px + env(safe-area-inset-top));align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+body.exploring #explorebar>*{pointer-events:auto}
+body.exploring #cammode,body.exploring #progress,body.exploring #sheet,body.exploring #infobtn{display:none!important}
+.explorechip{background:rgba(8,10,32,.88);border:1px solid var(--line);border-radius:16px;
+ padding:9px 13px;color:#fff;font-size:12.5px;font-weight:900;line-height:1.55;max-width:78%}
+.explorechip small{display:block;color:#c7d2fe;font-weight:750;font-size:11px}
+.explorechip .lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;border:1.5px solid #fff;vertical-align:-1px}
+#exploreloc{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--lm);
+ background:rgba(8,10,32,.92);color:#fff;font-size:21px;cursor:pointer;flex:none;
+ box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 16px rgba(163,230,53,.45)}
+.myloc{width:20px;height:20px;border-radius:50%;background:#38bdf8;border:3px solid #fff;
+ box-shadow:0 0 0 6px rgba(56,189,248,.35),0 4px 14px rgba(0,0,0,.6)}
 body.tracking #player{bottom:104px;left:10px;right:auto} /* music left, zoom right: no overlap */
 .maplibregl-ctrl-bottom-right{bottom:96px!important;right:6px!important}
 .maplibregl-ctrl-attrib{font-size:9px!important;opacity:.75}
@@ -232,10 +246,21 @@ body.tracking #player{bottom:104px;left:10px;right:auto} /* music left, zoom rig
 .nextlabel{background:rgba(8,10,32,.96);border:1.5px solid var(--lm);color:#fff;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 18px rgba(0,0,0,.65),0 0 16px rgba(163,230,53,.55);white-space:nowrap;pointer-events:none;max-width:190px;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .nextlabel small{display:inline;color:var(--lm);letter-spacing:.18em;font-size:8.5px;margin-right:5px}
 .maplibregl-popup-content{background:rgba(10,12,38,.95)!important;color:#fff!important;border:1px solid var(--line);border-radius:14px!important;font-family:inherit}
-.busfallback{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;
+.busfallback{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;
  background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--vi) 68%);border:2.5px solid #fff;
  box-shadow:0 0 0 0 rgba(34,211,238,.55);animation:ring 1.8s infinite}
 @keyframes ring{70%{box-shadow:0 0 0 20px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.buswrap{width:58px;height:58px;position:relative;cursor:pointer}
+.buswrap .busfallback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.busarrow{position:absolute;left:50%;top:50%;font-size:17px;line-height:1;color:#a3e635;
+ text-shadow:0 0 6px #000,0 0 12px rgba(163,230,53,.95);pointer-events:none;
+ transform:translate(-50%,-50%) translateY(-27px)}
+.nextinner{display:inline-block;animation:nextblink 1.15s ease-in-out infinite}
+@keyframes nextblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.nextinner{animation:none}}
+.stoptime{background:rgba(8,10,32,.94);border:1px solid rgba(163,230,53,.75);color:#d9f99d;
+ border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;white-space:nowrap;
+ pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 /* ===== PORTFOLIO ===== */
 .pfhero{text-align:center;padding-top:16px}
 .pfhero .monk{width:198px;height:198px}
@@ -563,7 +588,8 @@ body.supportlock{overflow:hidden}
   <div class="tag"><i>Your City.</i> <b>Your Bus.</b> <u>Your Journey.</u></div>
   <p class="sub">Explore Delhi's public transport network with real-time vehicle tracking, interactive satellite maps and detailed route visualization.</p>
   <div class="cta"><button class="btn" onclick="go('search')">🚌 SEARCH YOUR BUS</button>
-  <button class="btn ghost" onclick="document.getElementById('feat').scrollIntoView({behavior:'smooth'})">EXPLORE EXPERIENCE</button></div>
+  <button class="btn ghost" onclick="document.getElementById('feat').scrollIntoView({behavior:'smooth'})">EXPLORE EXPERIENCE</button>
+  <button class="btn" onclick="openExplore()">🗺️ EXPLORE MAP &amp; LIVE BUSES</button></div>
   <div class="livepill"><span class="dot"></span><span id="livecount">Connecting to the live feed…</span></div>
  </div>
 
@@ -699,6 +725,14 @@ body.supportlock{overflow:hidden}
     <button data-cam="overview">🗺️ ROUTE</button>
    </div>
    <button class="iconb" onclick="closeMap()" aria-label="Close map">✕</button>
+  </div>
+  <div id="explorebar">
+   <div class="explorechip"><span id="explorecount">Loading live buses…</span>
+    <small>Tap any bus for its route &amp; details</small>
+    <small><span class="lg" style="background:#22c55e;margin-left:0"></span>Green
+     <span class="lg" style="background:#ef4444"></span>Red AC
+     <span class="lg" style="background:#38bdf8"></span>Blue electric</small></div>
+   <button id="exploreloc" onclick="exploreLocate()" aria-label="Go to my location">📍</button>
   </div>
   <div id="progress"></div>
   <button id="infobtn" onclick="showSheet()" aria-label="Show bus information">ⓘ</button>
@@ -854,23 +888,34 @@ body.supportlock{overflow:hidden}
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let liteLastSeg=null,liteFirst=true,STATIC=null,map=null,mapReady=false,selected=null,routeDetail=null,camMode='follow',experience='satellite',mapStyle='satellite',nearRadius=2,liteTimer=null,navApplying=false,lastResults=null,
- refreshTimer=null,mode='bus',fromStop=null,toStop=null,originPin=null,destPin=null,fallbackMark=null;
+ refreshTimer=null,mode='bus',fromStop=null,toStop=null,originPin=null,destPin=null,fallbackMark=null,busArrowEl=null;
 /* ---------- MAP LIBS: lazy-loaded, never block app start ----------
    Synchronous CDN scripts froze the whole app (no search, no location)
    whenever unpkg/cdnjs was slow on the phone network. Load on demand,
    preload quietly after start, retry on next tap if a load fails. */
-let libPromise=null;
+let libPromise=null,threePromise=null;
 function loadScript(src){return new Promise((res,rej)=>{
  const el=document.createElement('script');el.src=src;el.async=true;
  const to=setTimeout(()=>{el.remove();rej(new Error('lib-timeout'))},20000);
  el.onload=()=>{clearTimeout(to);res()};
  el.onerror=()=>{clearTimeout(to);el.remove();rej(new Error('lib-fail'))};
  document.head.appendChild(el)})}
+function ensureThree(){
+ if(window.THREE)return Promise.resolve(true);
+ if(threePromise)return threePromise;
+ threePromise=loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
+  .then(()=>!!window.THREE)
+  .catch(()=>{threePromise=null;return false});
+ return threePromise}
 function ensureLibs(){
- if(window.maplibregl)return Promise.resolve(true);
+ /* MapLibre present does NOT mean Three.js is: the old early-return left
+    the 3D bus layer unbuilt forever when Three arrived late or failed. */
+ if(window.maplibregl){
+  ensureThree().then(ok=>{if(ok&&map&&mapReady)addMapLayers()});
+  return Promise.resolve(true)}
  if(libPromise)return libPromise;
  libPromise=loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')
-  .then(()=>window.THREE?null:loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').catch(()=>null))
+  .then(()=>ensureThree())
   .then(()=>!!window.maplibregl)
   .catch(()=>{libPromise=null;return false});
  return libPromise}
@@ -918,7 +963,8 @@ addEventListener('popstate',e=>{const v=(e.state&&e.state.view)||'home';
   else if(v==='details'&&selected){openBus(selected,true);setSheet('expanded',true)}
   else if(v==='tracking'&&selected){openBus(selected,true)}
   else if(v==='lite'&&selected){openLite(selected,true)}
-  else{closeMap(true);closeLite(true);
+  else if(v==='explore'){closeMap(true);closeLite(true);openExplore(true)}
+  else{closeExplore();closeMap(true);closeLite(true);
    if(v==='results'){go('search',false);
     if(savedResultHTML){$('results').innerHTML=savedResultHTML;wireJourneyChips()}
     else if(lastResults)showBuses(lastResults.list,lastResults.empty,true,lastResults.grouped)}
@@ -1416,7 +1462,11 @@ function ensureMap(){if(map||!window.maplibregl)return;
     document.querySelectorAll('#mapstyle button').forEach(x=>x.classList.toggle('on',x.dataset.style==='standard'));
     showMapToast('Satellite imagery unavailable — switched to Standard map.')}}});
  ['dragstart','zoomstart','pitchstart','rotatestart'].forEach(ev=>
-  map.on(ev,e=>{if(e&&e.originalEvent)minimizeSheet()}));
+  map.on(ev,e=>{if(e&&e.originalEvent){minimizeSheet();
+   if(camMode==='follow'&&document.body.classList.contains('tracking')){
+    camMode='free';
+    document.querySelectorAll('#cammode button').forEach(x=>
+     x.classList.toggle('on',x.dataset.cam==='free'))}}}));
  /* WebGL context recovery: restore state instead of a frozen black map */
  const glCanvas=map.getCanvas();
  glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();mapReady=false});
@@ -1424,8 +1474,10 @@ function ensureMap(){if(map||!window.maplibregl)return;
   addMapLayers();if(selected){applyRouteAndBus();flyToBus(selected)}});
  map.on('load',()=>{mapReady=true;addMapLayers();
   if(pendingCam){const c=pendingCam;pendingCam=null;flyToBus(c)}
-  if(selected)applyRouteAndBus();});
+  if(selected&&!exploreMode)applyRouteAndBus();
+  if(exploreMode){addExploreLayers();loadExploreBuses()}});
  map.on('render',()=>{lastMapRender=Date.now()});
+ map.on('rotate',updateBusArrow);map.on('move',updateBusArrow);
 }
 let lastMapRender=Date.now(),pendingCam=null,watchdogCool=0;
 function addMapLayers(){if(!map||!mapReady)return;
@@ -1488,7 +1540,8 @@ function addMapLayers(){if(!map||!mapReady)return;
    paint:{'circle-radius':17,'circle-color':'rgba(163,230,53,.28)',
     'circle-stroke-color':'#a3e635','circle-stroke-width':2.5}});
   if(!map.getLayer('stops-label'))map.addLayer({id:'stops-label',type:'symbol',source:'route-stops',minzoom:12.8,
-   layout:{'text-field':['concat',['to-string',['get','seq']],' · ',['get','name']],
+   layout:{'text-field':['concat',['to-string',['get','seq']],' · ',['get','name'],
+     ['case',['has','time'],['concat','\n🕐 ',['get','time']],'']],
     'text-font':['Noto Sans Regular'],
     'text-size':['interpolate',['linear'],['zoom'],12.8,10,16,12.5],
     'text-offset':[0,1.15],'text-anchor':'top','text-max-width':11,
@@ -1509,16 +1562,46 @@ function addMapLayers(){if(!map||!mapReady)return;
   if(!map.getSource('bus-hit'))map.addSource('bus-hit',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   if(!map.getLayer('bus-hit'))map.addLayer({id:'bus-hit',type:'circle',source:'bus-hit',
    paint:{'circle-radius':26,'circle-color':'rgba(22,163,74,0.01)','circle-stroke-width':0}});
-  if(window.THREE){try{if(!map.getLayer('bus3d'))map.addLayer(makeBusLayer())}catch(e){showFallback()}}
-  else showFallback();
+  /* Bus must ALWAYS be visible: the DOM marker is the guarantee and the
+     3D bus stands on top of it. A silent WebGL custom-layer failure on a
+     phone must never leave an empty map (427DOWN screenshot 2026-12-23:
+     route + next stop visible, no bus anywhere). */
+  showFallback();
+  if(window.THREE){try{if(!map.getLayer('bus3d'))map.addLayer(makeBusLayer())}catch(e){}}
+  else ensureThree().then(ok=>{if(ok&&map&&mapReady)addMapLayers()});
   ensureLayerOrder();applyMapStyle();
  }
 function ensureLayerOrder(){if(!map||!mapReady)return;
  const order=['sat','standard-base','buildings3d','place-labels','road-labels','route-done-casing','route-left-casing','left-glow','left-line','done-glow','done-line','stops-dot','next-stop-glow','stops-label','bus-hit','bus3d'];
  order.forEach(id=>{try{if(map.getLayer(id))map.moveLayer(id)}catch(e){}})}
-function showFallback(){if(!selected||fallbackMark)return;
- const el=document.createElement('div');el.className='busfallback';el.textContent='🚌';
- fallbackMark=new maplibregl.Marker({element:el}).setLngLat([selected.lng,selected.lat]).addTo(map)}
+function bearingDeg(a,b,c,d){const y=Math.sin((d-b)*Math.PI/180)*Math.cos(c*Math.PI/180);
+ const x=Math.cos(a*Math.PI/180)*Math.sin(c*Math.PI/180)-
+  Math.sin(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.cos((d-b)*Math.PI/180);
+ return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function updateBusArrow(){
+ if(!busArrowEl)return;
+ const mapB=(map&&map.getBearing)?map.getBearing():0;
+ const rel=((busAnim.bearing||0)-mapB+360)%360;
+ busArrowEl.style.transform=
+  'translate(-50%,-50%) rotate('+rel+'deg) translateY(-27px)'}
+function syncBusMarker(){
+ const pos=(busAnim.cur&&validLL(busAnim.cur.lat,busAnim.cur.lng))?busAnim.cur:selected;
+ if(!pos||!validLL(pos.lat,pos.lng))return;
+ if(fallbackMark)fallbackMark.setLngLat([pos.lng,pos.lat]);
+ updateBusArrow();
+ if(map&&mapReady){try{const bh=map.getSource('bus-hit');
+  if(bh)bh.setData({type:'FeatureCollection',features:[{type:'Feature',
+   geometry:{type:'Point',coordinates:[pos.lng,pos.lat]},properties:{}}]})}catch(e){}}}
+function showFallback(){if(!map||!selected)return;
+ const pos=(busAnim.cur&&validLL(busAnim.cur.lat,busAnim.cur.lng))?busAnim.cur:selected;
+ if(!validLL(pos.lat,pos.lng))return;
+ if(fallbackMark){fallbackMark.setLngLat([pos.lng,pos.lat]);return}
+ const el=document.createElement('div');el.className='buswrap';
+ el.innerHTML='<span class="busarrow">▲</span><span class="busfallback">🚌</span>';
+ busArrowEl=el.querySelector('.busarrow');
+ el.addEventListener('click',e=>{e.stopPropagation();showBusPopup()});
+ fallbackMark=new maplibregl.Marker({element:el}).setLngLat([pos.lng,pos.lat]).addTo(map);
+ updateBusArrow()}
 /* --- Three.js miniature DTC bus in a MapLibre custom layer --- */
 function makeBusLayer(){
  const layer={id:'bus3d',type:'custom',renderingMode:'3d',
@@ -1529,12 +1612,14 @@ function makeBusLayer(){
    this.bus=buildBus();this.scene.add(this.bus);
    this.renderer=new THREE.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});
    this.renderer.autoClear=false;},
-  render(gl,matrix){if(!busAnim.cur||!validLL(busAnim.cur.lat,busAnim.cur.lng))return;
+  render(gl,matrix){if(!this.renderer||!this.scene||!busAnim.cur||!validLL(busAnim.cur.lat,busAnim.cur.lng))return;
+   const mtx=(matrix&&matrix.modelViewProjectionMatrix)?matrix.modelViewProjectionMatrix:matrix;
+   if(!mtx||!mtx.length)return;
    if(this.bus)this.bus.position.y=reduced?0:Math.sin(performance.now()/650)*0.22; /* idle suspension; geographic position unchanged */
    const mc=maplibregl.MercatorCoordinate.fromLngLat(
      [busAnim.cur.lng,busAnim.cur.lat],0);
    const s=mc.meterInMercatorCoordinateUnits();
-   const m=new THREE.Matrix4().fromArray(matrix);
+   const m=new THREE.Matrix4().fromArray(mtx);
    const l=new THREE.Matrix4()
     .makeTranslation(mc.x,mc.y,mc.z)
     .scale(new THREE.Vector3(s,-s,s))
@@ -1563,6 +1648,14 @@ function buildBus(){const g=new THREE.Group();
  const sign=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.5,.4),
   new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xb45309,emissiveIntensity:.9}));
  sign.position.set(0,10.6,15.1);g.add(sign);
+ /* heading arrow flat on the roof, pointing +Z = direction of travel */
+ const arrowShape=new THREE.Shape();
+ arrowShape.moveTo(0,11);arrowShape.lineTo(4.6,3.4);arrowShape.lineTo(1.9,3.4);
+ arrowShape.lineTo(1.9,-8);arrowShape.lineTo(-1.9,-8);arrowShape.lineTo(-1.9,3.4);
+ arrowShape.lineTo(-4.6,3.4);arrowShape.closePath();
+ const roofArrow=new THREE.Mesh(new THREE.ShapeGeometry(arrowShape),
+  new THREE.MeshBasicMaterial({color:0xa3e635,side:THREE.DoubleSide}));
+ roofArrow.rotation.x=-Math.PI/2;roofArrow.position.y=12.05;g.add(roofArrow);
  [-3.1,3.1].forEach(x=>{const h=new THREE.Mesh(new THREE.SphereGeometry(.95,14,14),
    new THREE.MeshStandardMaterial({color:0xfff7cc,emissive:0xfacc15,emissiveIntensity:1.6}));
   h.position.set(x,4.4,15.15);g.add(h);
@@ -1580,6 +1673,7 @@ function buildBus(){const g=new THREE.Group();
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(15,32),
   new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.scale.set(.62,1.25,1);shadow.position.y=.4;g.add(shadow);
+ g.traverse(o=>{o.frustumCulled=false}); /* map matrix breaks three.js culling: meshes vanish */
  return g}
 /* --- interpolation (fresh GPS only) --- */
 function setBusTarget(b){
@@ -1590,12 +1684,13 @@ function setBusTarget(b){
   if(!busAnim.cur||busAnim.stale||hav(busAnim.cur.lat,busAnim.cur.lng,b.lat,b.lng)>2)
    busAnim.cur={lat:b.lat,lng:b.lng};
   busAnim.from={...busAnim.cur};busAnim.to={...busAnim.cur};
+  busAnim.start=performance.now();busAnim.dur=1;
  }else{
   busAnim.from={...busAnim.cur};busAnim.to={lat:b.lat,lng:b.lng};
   busAnim.start=performance.now();busAnim.dur=reduced?1:12000;}
  if(isNewFix)busAnim.lastTs=b.ts;
  if(b.bearing!=null)busAnim.bearing=b.bearing;
- if(fallbackMark)fallbackMark.setLngLat([busAnim.cur.lng,busAnim.cur.lat]);}
+ syncBusMarker();}
 let lastRepaint=0,lastFollow=0;
 (function animLoop(t){requestAnimationFrame(animLoop);
  if(!document.body.classList.contains('tracking')||document.hidden)return;
@@ -1607,10 +1702,18 @@ let lastRepaint=0,lastFollow=0;
  const p=Math.min(1,(performance.now()-busAnim.start)/busAnim.dur);
  if(p<1)busAnim.cur={lat:busAnim.from.lat+(busAnim.to.lat-busAnim.from.lat)*p,
               lng:busAnim.from.lng+(busAnim.to.lng-busAnim.from.lng)*p};
- if(camMode==='follow'&&selected&&map&&mapReady&&p<1&&t-lastFollow>300){
-  lastFollow=t; /* throttled camera: jumpTo every frame churns tiles */
-  map.easeTo({center:[busAnim.cur.lng,busAnim.cur.lat],offset:[0,-40],duration:320,essential:true})}
+ if(camMode==='follow'&&selected&&map&&mapReady&&busAnim.cur&&t-lastFollow>300){
+  const ctr=map.getCenter();
+  const far=hav(ctr.lat,ctr.lng,busAnim.cur.lat,busAnim.cur.lng)>0.07;
+  if(p<1||far){lastFollow=t; /* throttled camera: jumpTo every frame churns tiles */
+   map.easeTo({center:[busAnim.cur.lng,busAnim.cur.lat],offset:[0,-40],duration:320,essential:true})}}
  /* repaint ONLY while interpolating; idle bob at gentle cadence, never when stale */
+ if(!reduced&&map&&mapReady&&selected&&t-(window.__nsPulse||0)>130){
+  window.__nsPulse=t;
+  try{if(map.getLayer('next-stop-glow')){
+   const ph=(Math.sin(t/280)+1)/2;
+   map.setPaintProperty('next-stop-glow','circle-radius',14+8*ph);
+   map.setPaintProperty('next-stop-glow','circle-opacity',.45+.5*ph)}}catch(e){}}
  const idleBob=!reduced&&!busAnim.stale&&t-lastRepaint>600;
  if(map&&mapReady&&selected&&(p<1||idleBob)){lastRepaint=t;map.triggerRepaint()}})(0);
 /* --- route geometry + real progress --- */
@@ -1683,8 +1786,44 @@ function showBusPopup(){if(!map||!selected)return;
   .setHTML('<div class="buspop"><b>🚌 '+esc(selected.route||'Bus')+'</b><div>'+esc(desc)+'</div><div style="color:#67e8f9;font-weight:950;letter-spacing:.06em">'+esc(selected.plate)+'</div></div>')
   .addTo(map);
  busPopupTimer=setTimeout(()=>{if(busPopup)busPopup.remove();busPopup=null},5000)}
+function fmtClock(ms){try{return new Date(ms).toLocaleTimeString('en-IN',
+ {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'})
+  .replace(/\s+/g,' ').toUpperCase()}catch(e){
+ const d=new Date(ms);let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;
+ return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}}
+/* Arrival clock for every upcoming stop. Next stop uses the official ETA
+   when available; farther stops are estimated from remaining route
+   distance and speed (derived from that ETA, else a typical Delhi bus
+   average) plus dwell time, always marked ~ as approximate. */
+function computeStopTimes(prog,stops){
+ const times=new Array(stops.length).fill(null);
+ if(!prog||!stops.length)return times;
+ const cum=[0];
+ for(let i=1;i<stops.length;i++)
+  cum.push(cum[i-1]+hav(stops[i-1].lat,stops[i-1].lng,stops[i].lat,stops[i].lng));
+ const lineTotal=cum[cum.length-1]||1;
+ const scale=prog.total>0?prog.total/lineTotal:1;
+ const nextI=prog.seg+1;
+ if(nextI>=stops.length)return times;
+ const distTo=i=>Math.max(0,cum[i]*scale-prog.covered);
+ const dNext=distTo(nextI);
+ const eta=(typeof etaCache!=='undefined'&&selected)?etaCache[selected.plate]:null;
+ let speed=16; /* km/h typical Delhi bus average when nothing better */
+ let baseMins=dNext/speed*60;
+ if(eta&&eta.mins!=null&&eta.mins>0){
+  baseMins=eta.mins;
+  if(dNext>0.05)speed=Math.max(6,Math.min(35,dNext/(eta.mins/60)))}
+ else if(selected&&selected.speed!=null&&selected.speed>1)
+  speed=Math.max(6,Math.min(35,selected.speed*3.6));
+ const now=Date.now();
+ for(let i=nextI;i<stops.length;i++){
+  const mins=baseMins+(distTo(i)-dNext)/speed*60+0.4*(i-nextI);
+  times[i]=(i===nextI&&eta&&eta.clock)?eta.clock:'~'+fmtClock(now+mins*60000)}
+ return times}
 function applyRouteAndBus(){
  if(!mapReady||!selected)return;
+ if(window.THREE&&!map.getLayer('bus3d'))addMapLayers();
+ showFallback();
  try{const bh=map.getSource('bus-hit');if(bh)bh.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[selected.lng,selected.lat]},properties:{}}]})}catch(e){}
  if(!map.getSource('route-done'))addMapLayers();
  if(!map.getSource('route-done'))return;
@@ -1695,17 +1834,18 @@ function applyRouteAndBus(){
     position and the honest off-route note, never teleport the bus. */
  if(prog&&prog.proj&&prog.offKm<=0.4){
   busAnim.cur={...prog.proj};busAnim.from={...prog.proj};busAnim.to={...prog.proj};
-  if(fallbackMark)fallbackMark.setLngLat([prog.proj.lng,prog.proj.lat]);
-  try{const bh2=map.getSource('bus-hit');if(bh2)bh2.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[prog.proj.lng,prog.proj.lat]},properties:{}}]})}catch(e){}
   if(mapReady)map.triggerRepaint();}
  if(prog){
+  const stopTimes=computeStopTimes(prog,stops);
   map.getSource('route-done').setData({type:'Feature',geometry:{type:'LineString',coordinates:prog.doneCoords}});
   map.getSource('route-left').setData({type:'Feature',geometry:{type:'LineString',coordinates:prog.leftCoords}});
   map.getSource('route-stops').setData({type:'FeatureCollection',features:stops.map((s,i)=>{
    const kind=i===0?'origin':i===stops.length-1?'dest':i===prog.seg+1?'next':i<=prog.seg?'done':'upcoming';
    const role=kind==='origin'?'ORIGIN':kind==='dest'?'DESTINATION':kind==='next'?'NEXT STOP':kind==='done'?'COMPLETED':'UPCOMING';
+   const props={name:s.name,seq:s.seq||i+1,total:stops.length,kind,role};
+   if(stopTimes[i]&&i>prog.seg+3)props.time=stopTimes[i];
    return {type:'Feature',geometry:{type:'Point',coordinates:[s.lng,s.lat]},
-    properties:{name:s.name,seq:s.seq||i+1,total:stops.length,kind,role}}})});
+    properties:props}})});
   const ns=prog.nextStop;
   if(map.getSource('next-stop'))map.getSource('next-stop').setData(ns?
    {type:'FeatureCollection',features:[{type:'Feature',
@@ -1713,9 +1853,18 @@ function applyRouteAndBus(){
    :{type:'FeatureCollection',features:[]});
   if(nextPin)nextPin.remove();
   if(ns){const el=document.createElement('div');el.className='nextlabel';
-   el.innerHTML='<small>NEXT STOP</small>'+esc(ns.name);
+   const nt=stopTimes[prog.seg+1];
+   el.innerHTML='<span class="nextinner"><small>NEXT STOP</small>'+esc(ns.name)+
+    (nt?' · 🕐 '+esc(nt):'')+'</span>';
    nextPin=new maplibregl.Marker({element:el,offset:[0,-26]})
     .setLngLat([ns.lng,ns.lat]).addTo(map)}
+  stopTimePins.forEach(m=>m.remove());stopTimePins=[];
+  for(let i=prog.seg+1;i<Math.min(stops.length,prog.seg+4);i++){
+   if(!stopTimes[i])continue;
+   const tel=document.createElement('div');tel.className='stoptime';
+   tel.textContent='🕐 '+stopTimes[i];
+   stopTimePins.push(new maplibregl.Marker({element:tel,offset:[0,20]})
+    .setLngLat([stops[i].lng,stops[i].lat]).addTo(map))}
   if(originPin)originPin.remove();if(destPin)destPin.remove();
   const mk=(cls,txt)=>{const el=document.createElement('div');el.className='pin '+cls;
    el.innerHTML='<span>'+txt+'</span>';return el};
@@ -1724,6 +1873,18 @@ function applyRouteAndBus(){
   destPin=new maplibregl.Marker({element:mk('dest','⚑')})
    .setLngLat([stops[stops.length-1].lng,stops[stops.length-1].lat]).addTo(map);
  }
+ if(selected.bearing==null&&prog&&prog.currentStop&&prog.nextStop)
+  busAnim.bearing=bearingDeg(prog.currentStop.lat,prog.currentStop.lng,
+   prog.nextStop.lat,prog.nextStop.lng);
+ syncBusMarker();
+ /* FOLLOW camera must centre the bus as drawn (route-projected), not the
+    raw GPS point it may have snapped up to 400 m away from. */
+ if(camMode==='follow'&&busAnim.cur&&validLL(busAnim.cur.lat,busAnim.cur.lng)){
+  const ctr=map.getCenter();
+  if(hav(ctr.lat,ctr.lng,busAnim.cur.lat,busAnim.cur.lng)>0.07){
+   if(map.getZoom()<15)flyToBus({...selected,lat:busAnim.cur.lat,lng:busAnim.cur.lng});
+   else map.easeTo({center:[busAnim.cur.lng,busAnim.cur.lat],offset:[0,-40],
+    duration:reduced?0:650,essential:true})}}
  renderProgress(prog);renderSheet(prog);}
 function renderProgress(prog){const el=$('progress'),b=selected;
  if(!b){el.classList.remove('on');return}
@@ -1744,7 +1905,7 @@ function renderProgress(prog){const el=$('progress'),b=selected;
   '%</b></span><span>'+prog.remaining.toFixed(1)+' km remaining</span></div>'
   :'<div class="chip2">Journey progress unavailable</div>')+
  (prog&&prog.offKm>0.6?'<div class="chip2 stale">Bus is '+prog.offKm.toFixed(1)+' km from the route line</div>':'')}
-let sheetState='peek',nextPin=null,toastTimer=null;
+let sheetState='peek',nextPin=null,toastTimer=null,stopTimePins=[];
 function showMapToast(msg){const t=$('maptoast');if(!t)return;t.textContent=msg;t.classList.add('on');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),4200)}
 function setSheet(st,fromPop){const prev=sheetState;sheetState=st;const s=$('sheet');
@@ -1779,7 +1940,9 @@ async function fetchEta(plate){
   etaCache[plate]={t:Date.now(),v:d.etaText||'Not available',
    clock:d.arrivalClock||null,mins:d.etaMinutes!=null?d.etaMinutes:null};
  }catch(e){etaCache[plate]={t:Date.now(),v:'Not available',clock:null,mins:null}}
- etaInflight[plate]=false;paintEta(plate)}
+ etaInflight[plate]=false;paintEta(plate);
+ if(selected&&selected.plate===plate&&mapReady&&
+    document.body.classList.contains('tracking'))applyRouteAndBus()}
 function renderSheet(prog){const s=$('sheet'),b=selected;if(!b)return;
  const gs=gpsState(b);
  s.classList.add('on');if(sheetState==='hidden')setSheet('peek',true);
@@ -1819,11 +1982,14 @@ function renderSheet(prog){const s=$('sheet'),b=selected;if(!b)return;
  '<button class="btn ghost" style="flex:1;padding:11px" onclick="minimizeSheet()">← BACK</button>'+
  '<button class="btn" style="flex:1;padding:11px" onclick="hideSheet()">Hide details — view map</button></div></div>';
  setSheet(sheetState,true);fetchEta(b.plate)}
-async function openBus(b,restore){selected=b;routeDetail=routeDetail&&routeDetail.routeId===b.routeId?routeDetail:null;camMode='follow';
+async function openBus(b,restore){
+ if(typeof exploreMode!=='undefined'&&exploreMode)exitExploreToTracking();
+ selected=b;routeDetail=routeDetail&&routeDetail.routeId===b.routeId?routeDetail:null;camMode='follow';
  if(!restore&&!navApplying)pushView('tracking');
  document.querySelectorAll('#cammode button').forEach(x=>x.classList.toggle('on',x.dataset.cam==='follow'));
  sheetState='peek';busAnim.lastTs=0;busAnim.cur=null;
  $('mapwrap').classList.add('on');document.body.classList.add('tracking');
+ if(window.maplibregl)ensureLibs();
  if(!window.maplibregl){
   const okLib=await ensureLibs();
   if(!okLib||!window.maplibregl){
@@ -1831,6 +1997,7 @@ async function openBus(b,restore){selected=b;routeDetail=routeDetail&&routeDetai
    fail('🗺️ Map could not load on this network. Check connection and tap the bus again, or use LITE mode above — live timeline works without the map.');
    return}}
  ensureMap();setBusTarget(b);
+ if(mapReady){addMapLayers();showFallback();syncBusMarker()}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!map)return;map.resize();flyToBus(b)}));
  renderSheet(null);$('progress').classList.remove('on');
  const wantRoute=b.routeId, wantPlate=b.plate;
@@ -1886,12 +2053,124 @@ function applyMapStyle(){
  ensureLayerOrder()}
 document.querySelectorAll('#mapstyle button').forEach(b=>b.onclick=()=>{
  mapStyle=b.dataset.style;applyMapStyle()}); /* bus/centre/zoom/state preserved: no reload */
-function closeMap(keepSelected){$('mapwrap').classList.remove('on');document.body.classList.remove('tracking');
+function closeMap(keepSelected){
+ if(typeof exploreMode!=='undefined'&&exploreMode)exitExploreToTracking();
+ document.body.classList.remove('exploring');
+ $('mapwrap').classList.remove('on');document.body.classList.remove('tracking');
  $('infobtn').classList.remove('on');clearInterval(refreshTimer);refreshTimer=null;
  if(map)try{map.stop()}catch(e){}
  if(!keepSelected){selected=null;busAnim.cur=null}
  if(nextPin){nextPin.remove();nextPin=null}
- if(fallbackMark){fallbackMark.remove();fallbackMark=null}}
+ stopTimePins.forEach(m=>m.remove());stopTimePins=[];
+ if(fallbackMark){fallbackMark.remove();fallbackMark=null;busArrowEl=null}}
+
+/* ================= EXPLORE MAP & LIVE BUSES =================
+   Every live bus on one satellite map. Clustered GeoJSON source so
+   ~4,000 buses never hang the phone; tap a bus for full tracking.
+   Colour honesty: the feed carries no operator/AC flag, so only what is
+   verifiable is coloured — DL51EV/DL51GD electric plates are blue,
+   AC-marked routes are red, everything else stays green. Orange cluster
+   buses cannot be identified from the feed and are not guessed. */
+let exploreMode=false,exploreTimer=null,myLocMark=null;
+function busColour(plate,route){
+ if(/^DL51(EV|GD)/i.test(plate||''))return 'blue';
+ if(route&&/AC/i.test(route))return 'red';
+ return 'green'}
+function addExploreLayers(){
+ if(!map||!mapReady)return;
+ if(!map.getSource('ex-buses'))map.addSource('ex-buses',{type:'geojson',
+  data:{type:'FeatureCollection',features:[]},
+  cluster:true,clusterMaxZoom:13,clusterRadius:55});
+ if(!map.getLayer('ex-clusters'))map.addLayer({id:'ex-clusters',type:'circle',
+  source:'ex-buses',filter:['has','point_count'],
+  paint:{'circle-color':['step',['get','point_count'],'#16a34a',50,'#0891b2',200,'#7c3aed',600,'#db2777'],
+   'circle-radius':['step',['get','point_count'],16,50,21,200,27,600,34],
+   'circle-stroke-color':'#ffffff','circle-stroke-width':2,'circle-opacity':.92}});
+ if(!map.getLayer('ex-cluster-count'))map.addLayer({id:'ex-cluster-count',type:'symbol',
+  source:'ex-buses',filter:['has','point_count'],
+  layout:{'text-field':['get','point_count_abbreviated'],
+   'text-font':['Noto Sans Bold'],'text-size':13},
+  paint:{'text-color':'#ffffff','text-halo-color':'rgba(2,8,18,.9)','text-halo-width':1.4}});
+ if(!map.getLayer('ex-bus-dots'))map.addLayer({id:'ex-bus-dots',type:'circle',
+  source:'ex-buses',filter:['!',['has','point_count']],
+  paint:{'circle-color':['match',['get','colour'],
+    'blue','#38bdf8','red','#ef4444','orange','#f97316','#22c55e'],
+   'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,13,5.5,16,9,18,12],
+   'circle-stroke-color':'#ffffff','circle-stroke-width':1.6}});
+ if(!map._exploreHandlers){map._exploreHandlers=true;
+  map.on('click','ex-clusters',async e=>{
+   const f=map.queryRenderedFeatures(e.point,{layers:['ex-clusters']})[0];
+   if(!f)return;
+   try{const z=await map.getSource('ex-buses')
+     .getClusterExpansionZoom(f.properties.cluster_id);
+    map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z,16),
+     duration:reduced?0:700})}catch(err){}});
+  map.on('click','ex-bus-dots',async e=>{
+   const f=e.features&&e.features[0];if(!f)return;
+   const plate=f.properties.plate;
+   showMapToast('Opening '+plate+'…');
+   try{const d=await api('/api/bus?plate='+encodeURIComponent(plate));
+    if(d.bus){exitExploreToTracking();openBus(d.bus)}
+    else showMapToast('That bus just went offline. Tap another bus.')}
+   catch(err){showMapToast('Could not open that bus. Check connection.')}});
+  ['ex-clusters','ex-bus-dots'].forEach(id=>{
+   map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
+   map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')})}
+ ['ex-clusters','ex-cluster-count','ex-bus-dots'].forEach(id=>{
+  try{map.setLayoutProperty(id,'visibility',exploreMode?'visible':'none')}catch(e){}})}
+async function loadExploreBuses(){
+ if(!exploreMode)return;
+ try{const d=await api('/api/all-buses');
+  const feats=(d.buses||[]).map(r=>({type:'Feature',
+   geometry:{type:'Point',coordinates:[r[4],r[3]]},
+   properties:{plate:r[0],route:r[1]||'',colour:busColour(r[0],r[1])}}));
+  if(map&&mapReady&&map.getSource('ex-buses'))
+   map.getSource('ex-buses').setData({type:'FeatureCollection',features:feats});
+  const c=$('explorecount');
+  if(c)c.textContent=feats.length.toLocaleString('en-IN')+' buses live across Delhi';
+ }catch(e){const c=$('explorecount');
+  if(c)c.textContent='Live buses could not load — check connection'}}
+async function openExplore(restore){
+ exploreMode=true;
+ if(!restore&&!navApplying)pushView('explore');
+ $('mapwrap').classList.add('on');
+ document.body.classList.add('tracking');document.body.classList.add('exploring');
+ if(!window.maplibregl){
+  const okLib=await ensureLibs();
+  if(!okLib||!window.maplibregl){closeExplore();
+   fail('🗺️ Map could not load on this network. Check connection and tap EXPLORE MAP again.');
+   return}}
+ ensureMap();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!map)return;map.resize();
+  if(!restore)map.flyTo({center:[77.21,28.63],zoom:11,pitch:45,bearing:-14,
+   duration:reduced?0:1200,essential:true});
+  if(mapReady){addExploreLayers();loadExploreBuses()}}));
+ clearInterval(exploreTimer);
+ exploreTimer=setInterval(loadExploreBuses,20000)}
+function hideExploreLayers(){
+ ['ex-clusters','ex-cluster-count','ex-bus-dots'].forEach(id=>{
+  try{if(map&&map.getLayer(id))map.setLayoutProperty(id,'visibility','none')}catch(e){}})}
+function exitExploreToTracking(){
+ exploreMode=false;clearInterval(exploreTimer);exploreTimer=null;
+ document.body.classList.remove('exploring');hideExploreLayers()}
+function closeExplore(){
+ if(!exploreMode&&!document.body.classList.contains('exploring'))return;
+ exitExploreToTracking();
+ $('mapwrap').classList.remove('on');document.body.classList.remove('tracking');
+ if(myLocMark){myLocMark.remove();myLocMark=null}}
+function exploreLocate(){
+ if(!navigator.geolocation){showMapToast('Location is not available on this device');return}
+ showMapToast('Finding your location…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude:lat,longitude:lng}=pos.coords;
+  if(myLocMark)myLocMark.remove();
+  const el=document.createElement('div');el.className='myloc';
+  myLocMark=new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(map);
+  map.flyTo({center:[lng,lat],zoom:15,pitch:50,duration:reduced?0:1300,essential:true});
+  showMapToast('You are here — buses around you are live');
+ },()=>showMapToast('Location permission denied — allow it to see buses near you'),
+ {enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
 
 /* ================= BUS SEARCH LITE (timeline, same verified data) ================= */
 function closeLite(keepSelected){document.body.classList.remove('liteopen');$('litewrap').classList.remove('on');$('litewrap').innerHTML='';
