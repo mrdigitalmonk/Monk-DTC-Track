@@ -5,17 +5,17 @@
 <p align="center"><b>Your City. Your Bus. Your Journey.</b><br/>🌧️ Live Delhi bus tracking, reimagined — satellite view, real roads, next-stop arrival time and a calm rainy-night experience.</p>
 
 <p align="center">
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/▶_OPEN_LIVE_APP-16a34a?style=for-the-badge" alt="Open Live App"/></a>
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🚌_TRACK_A_BUS-0891b2?style=for-the-badge" alt="Track a Bus"/></a>
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/📍_NEARBY_BUSES-d97706?style=for-the-badge" alt="Nearby Buses"/></a>
-<a href="https://digital-monk-six.vercel.app"><img src="https://img.shields.io/badge/🧘_DIGITAL_MONK_PORTFOLIO-7c3aed?style=for-the-badge" alt="Digital Monk Portfolio"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/open-live-app.svg" alt="Open Live App"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/track-a-bus.svg" alt="Track a Bus"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/nearby-buses.svg" alt="Nearby Buses"/></a>
+<a href="https://digital-monk-six.vercel.app"><img src="assets/badges/digital-monk-portfolio.svg" alt="Digital Monk Portfolio"/></a>
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/🏙️_DELHI-DTC_%2B_CLUSTER-22d3ee?style=flat-square" alt="Delhi DTC and Cluster"/>
-<img src="https://img.shields.io/badge/📱_NO_APP_INSTALL-22c55e?style=flat-square" alt="No app install"/>
-<img src="https://img.shields.io/badge/⚡_LITE_MODE-f59e0b?style=flat-square" alt="Lite mode"/>
-<img src="https://img.shields.io/badge/By-RiTik_Jha_·_Digital_Monk-a78bfa?style=flat-square" alt="By RiTik Jha, Digital Monk"/>
+<img src="assets/badges/delhi-dtc-cluster.svg" alt="Delhi DTC and Cluster"/>
+<img src="assets/badges/no-app-install.svg" alt="No app install"/>
+<img src="assets/badges/lite-mode.svg" alt="Lite mode"/>
+<img src="assets/badges/by-ritik-jha-digital-monk.svg" alt="By RiTik Jha, Digital Monk"/>
 </p>
 
 ---
@@ -31,7 +31,7 @@
 - 🌧️ **Calm experience** — live rain, old Hindi classics and the Digital Monk look
 - 📱 **No install needed** — open the link and track, right from your phone browser
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/▶_TRY_IT_LIVE_NOW-16a34a?style=for-the-badge" alt="Try it live now"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/try-it-live-now.svg" alt="Try it live now"/></a></p>
 
 ---
 
@@ -67,8 +67,8 @@
 - 👆 Tap any route in the journey to track its live buses
 
 <p align="center">
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🔎_SEARCH_YOUR_BUS-0891b2?style=for-the-badge" alt="Search your bus"/></a>
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🚏_FIND_MY_STAND-16a34a?style=for-the-badge" alt="Find my stand"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/search-your-bus.svg" alt="Search your bus"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/find-my-stand.svg" alt="Find my stand"/></a>
 </p>
 
 ---
@@ -96,7 +96,7 @@
 - 🔀 **Satellite / Standard switch** — same bus, same journey, your choice of map
 - 📋 **Expandable journey panel** — origin, destination, current location, last stop, next stop, total stops and live status
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🛰️_OPEN_SATELLITE_TRACKING-7c3aed?style=for-the-badge" alt="Open satellite tracking"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/open-satellite-tracking.svg" alt="Open satellite tracking"/></a></p>
 
 ---
 
@@ -114,7 +114,7 @@
 - 🔄 Refreshes live, without heavy map graphics
 - 🛰️ One tap to open the same bus in Satellite tracking
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/⚡_TRY_LITE_MODE-d97706?style=for-the-badge" alt="Try Lite mode"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/try-lite-mode.svg" alt="Try Lite mode"/></a></p>
 
 ---
 
@@ -149,7 +149,7 @@
 - 👆 **Simple flow** — search, tap, track. Nothing extra in your way
 - ↩️ **Natural back button** — step back through your journey screens
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🌧️_FEEL_THE_EXPERIENCE-0891b2?style=for-the-badge" alt="Feel the experience"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/feel-the-experience.svg" alt="Feel the experience"/></a></p>
 
 ---
 
@@ -164,8 +164,8 @@
 5. 🏁 **Reach calmly** — progress and remaining distance always visible
 
 <p align="center">
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/▶_START_MY_JOURNEY-16a34a?style=for-the-badge" alt="Start my journey"/></a>
-<a href="https://digital-monk-six.vercel.app"><img src="https://img.shields.io/badge/🧘_MORE_BY_DIGITAL_MONK-7c3aed?style=for-the-badge" alt="More by Digital Monk"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/start-my-journey.svg" alt="Start my journey"/></a>
+<a href="https://digital-monk-six.vercel.app"><img src="assets/badges/more-by-digital-monk.svg" alt="More by Digital Monk"/></a>
 </p>
 
 ---
@@ -178,7 +178,7 @@
 - 📍 **Location button** — jump straight to where you are
 - 🔍 **Zoom in, zoom out** — buses stay visible at every zoom
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/🗺️_EXPLORE_LIVE_BUSES-16a34a?style=for-the-badge" alt="Explore live buses"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/explore-live-buses.svg" alt="Explore live buses"/></a></p>
 
 ---
 
@@ -187,7 +187,7 @@
 - 🙏 If this project helps your Delhi journey, tap **Support** inside the app
 - ☕ Any amount, only if you wish — the app stays free for everyone
 
-<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/❤️_SUPPORT_THE_PROJECT-ec4899?style=for-the-badge" alt="Support the project"/></a></p>
+<p align="center"><a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/support-the-project.svg" alt="Support the project"/></a></p>
 
 ---
 
@@ -200,7 +200,7 @@
 ---
 
 <p align="center">
-<a href="https://monk-dtc-track.vercel.app"><img src="https://img.shields.io/badge/▶_OPEN_MONK_DTC_TRACK-16a34a?style=for-the-badge" alt="Open MONK DTC TRACK"/></a>
+<a href="https://monk-dtc-track.vercel.app"><img src="assets/badges/open-monk-dtc-track.svg" alt="Open MONK DTC TRACK"/></a>
 </p>
 
 <p align="center">⭐ <b>Star the repo if it helps your Delhi journey</b> ⭐<br/><br/>
